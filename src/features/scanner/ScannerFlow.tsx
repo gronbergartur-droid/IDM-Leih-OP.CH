@@ -53,6 +53,8 @@ interface ScannerFlowProps {
   /** Operateur/OP-Datum already collected for the whole SET (standalone mode only) - carried onto each Sieb's saved scan. */
   presetOperateurId?: string | null;
   presetOperationDate?: string | null;
+  /** Lieferant preset on the SET overview page - narrows UnmatchedStep's manual tray list to this supplier instead of all of them, with a fallback to show everyone. */
+  presetSupplierId?: string | null;
 }
 
 export function ScannerFlow({
@@ -62,6 +64,7 @@ export function ScannerFlow({
   onSetItemDone,
   presetOperateurId,
   presetOperationDate,
+  presetSupplierId,
 }: ScannerFlowProps) {
   const navigate = useNavigate();
   const { performedBy } = useAuth();
@@ -74,6 +77,7 @@ export function ScannerFlow({
   const [operationNote, setOperationNote] = useState('');
   const [operationDate, setOperationDate] = useState(presetOperationDate ?? '');
   const [operateurId, setOperateurId] = useState<string | null>(presetOperateurId ?? null);
+  const [showAllTrays, setShowAllTrays] = useState(false);
   const [physicians, setPhysicians] = useState<Physician[]>([]);
   const [openedCaseId, setOpenedCaseId] = useState<string | null>(null);
   // Suppresses the capture-step UI only for the auto-fed photo(s) from
@@ -93,6 +97,7 @@ export function ScannerFlow({
     setRecognitionStage('barcode');
     setMismatchWarning(null);
     setSkipCaptureUi(false);
+    setShowAllTrays(false);
   }, []);
 
   const runIdentification = useCallback(
@@ -504,10 +509,20 @@ export function ScannerFlow({
       {state.step === 'unmatched' && state.selectedIdentifier && (
         <UnmatchedStep
           identifier={state.selectedIdentifier}
-          trays={allTrays}
+          trays={
+            presetSupplierId && !showAllTrays
+              ? allTrays.filter((t) => t.supplierId === presetSupplierId)
+              : allTrays
+          }
           suppliers={allSuppliers}
           onSelectTray={loadTrayIntoState}
           onRetake={resetFlow}
+          filteredSupplierName={
+            presetSupplierId && !showAllTrays
+              ? allSuppliers.find((s) => s.id === presetSupplierId)?.name
+              : undefined
+          }
+          onShowAllTrays={presetSupplierId ? () => setShowAllTrays(true) : undefined}
         />
       )}
 

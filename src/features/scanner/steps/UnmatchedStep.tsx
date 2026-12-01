@@ -9,9 +9,20 @@ interface UnmatchedStepProps {
   suppliers: Supplier[];
   onSelectTray: (tray: Tray) => void;
   onRetake: () => void;
+  /** Set when `trays` has already been narrowed to one supplier (preset on the SET overview page or ScannerFlow's own Lieferant field) - lets the user fall back to the full list. */
+  filteredSupplierName?: string;
+  onShowAllTrays?: () => void;
 }
 
-export function UnmatchedStep({ identifier, trays, suppliers, onSelectTray, onRetake }: UnmatchedStepProps) {
+export function UnmatchedStep({
+  identifier,
+  trays,
+  suppliers,
+  onSelectTray,
+  onRetake,
+  filteredSupplierName,
+  onShowAllTrays,
+}: UnmatchedStepProps) {
   const supplierName = (id: string) => suppliers.find((s) => s.id === id)?.name ?? 'Unbekannt';
 
   return (
@@ -27,9 +38,27 @@ export function UnmatchedStep({ identifier, trays, suppliers, onSelectTray, onRe
         </p>
       </Card>
 
-      <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-ink-500">
-        Sieb manuell auswählen
-      </p>
+      <div className="mb-2 mt-6 flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Sieb manuell auswählen</p>
+        {filteredSupplierName && trays.length > 0 && onShowAllTrays && (
+          <button type="button" onClick={onShowAllTrays} className="text-xs font-medium text-brand-600 underline-offset-2 active:underline">
+            Alle Lieferanten anzeigen
+          </button>
+        )}
+      </div>
+      {filteredSupplierName && trays.length > 0 && (
+        <p className="mb-2 text-xs text-ink-500">Nur Siebe von {filteredSupplierName}.</p>
+      )}
+      {filteredSupplierName && trays.length === 0 && (
+        <p className="mb-2 text-sm text-ink-600">
+          Keine Siebe von {filteredSupplierName} gefunden.{' '}
+          {onShowAllTrays && (
+            <button type="button" onClick={onShowAllTrays} className="font-medium text-brand-600 underline-offset-2 active:underline">
+              Alle Lieferanten anzeigen
+            </button>
+          )}
+        </p>
+      )}
       <div className="space-y-2">
         {trays.map((tray) => (
           <button key={tray.id} type="button" className="block w-full text-left" onClick={() => onSelectTray(tray)}>
