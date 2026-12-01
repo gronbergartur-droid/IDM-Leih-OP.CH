@@ -11,7 +11,7 @@ import { CameraCapture } from './CameraCapture';
 import { readTextFromImage } from './recognition/ocrReader';
 import { ScannerFlow } from './ScannerFlow';
 
-const MIN_SIEBE = 2;
+const MIN_SIEBE = 1;
 const MAX_SIEBE = 10;
 const MAX_PHOTOS_PER_SIEB = 3;
 
@@ -35,11 +35,14 @@ type SetStep = 'overview' | 'adding' | 'processing' | 'summary';
 
 const PHOTO_LABEL = (index: number) => (index === 0 ? 'Übersicht' : `Detail ${index}`);
 
+/** German singular/plural agreement for a Sieb count - MIN_SIEBE=1 makes "1 Sieb" a normal case, not just "2+ Siebe". */
+const siebCount = (count: number) => `${count} ${count === 1 ? 'Sieb' : 'Siebe'}`;
+
 /**
  * A delivered "SET" is a single shipment containing several different
  * Siebe, and each Sieb is often photographed more than once (an overview
  * shot plus a barcode/detail close-up) for reliable recognition. This
- * screen collects 2-10 Siebe upfront, each with 1-3 photos, then runs the
+ * screen collects 1-10 Siebe upfront, each with 1-3 photos, then runs the
  * existing single-Sieb ScannerFlow once per Sieb in sequence - all of a
  * Sieb's photos feed one recognition/match/instrument check together,
  * chained across Siebe with progress shown.
@@ -230,7 +233,8 @@ export function SetScannerFlow() {
           </div>
           <h2 className="text-lg font-semibold text-ink-900">SET erfasst</h2>
           <p className="text-sm text-ink-500">
-            {siebe.length} Siebe wurden einzeln kontrolliert, gespeichert und im Audit-Log protokolliert.
+            {siebCount(siebe.length)} {siebe.length === 1 ? 'wurde' : 'wurden'} einzeln kontrolliert, gespeichert und
+            im Audit-Log protokolliert.
           </p>
 
           {checkingDocuments && (
@@ -263,7 +267,7 @@ export function SetScannerFlow() {
           >
             {zipping
               ? 'Wird erstellt …'
-              : `SET als ZIP herunterladen (${siebe.length} Siebe${documents.length > 0 ? ` + ${documents.length} Dokumente` : ''})`}
+              : `SET als ZIP herunterladen (${siebCount(siebe.length)}${documents.length > 0 ? ` + ${documents.length} Dokumente` : ''})`}
           </Button>
 
           <div className="mt-4 flex w-full flex-col gap-2">
@@ -434,14 +438,10 @@ export function SetScannerFlow() {
           )}
         </div>
 
-        {siebe.length > 0 && siebe.length < MIN_SIEBE && (
-          <p className="mt-3 text-xs text-ink-500">Mindestens {MIN_SIEBE} Siebe für ein SET nötig.</p>
-        )}
-
         <Card className="mt-4 p-3.5">
           <Button size="lg" fullWidth disabled={siebe.length < MIN_SIEBE} onClick={handleStartProcessing}>
             {siebe.length >= MIN_SIEBE
-              ? `${siebe.length} Siebe kontrollieren`
+              ? `${siebCount(siebe.length)} kontrollieren`
               : `Weitere Siebe hinzufügen (${siebe.length}/${MIN_SIEBE})`}
           </Button>
         </Card>

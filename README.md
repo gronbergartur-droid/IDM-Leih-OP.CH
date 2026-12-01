@@ -149,8 +149,8 @@ ein echtes Supabase-Projekt angepasst werden muss.
   zusätzlicher Erkennungs-Kandidat sowie Info-Karte angezeigt – ein Treffer
   setzt voraus, dass die REF/GTIN als Alias beim jeweiligen Sieb hinterlegt
   ist (Lieferantenverwaltung → Sieb bearbeiten).
-- **Sieb-SET erfassen** (`/scanner/set`) – für eine Lieferung mit mehreren
-  Leihsieben: 2 bis 10 Siebe erfassen, pro Sieb 1 bis 3 Fotos (Kamera oder
+- **Sieb-SET erfassen** (`/scanner/set`) – für eine Lieferung mit
+  Leihsieben: 1 bis 10 Siebe erfassen, pro Sieb 1 bis 3 Fotos (Kamera oder
   Fotobibliothek – Übersicht Pflicht, Detail-/Barcode-Nahaufnahmen optional).
   Anschliessend wird jedes Sieb einzeln anhand all seiner Fotos erkannt,
   zugeordnet und kontrolliert – jedes Sieb ergibt einen eigenen, unabhängigen
