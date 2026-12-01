@@ -2,7 +2,7 @@ import { TopBar } from '@/components/layout/TopBar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { dataProvider } from '@/services';
-import type { Physician } from '@/types/database';
+import type { Physician, Supplier } from '@/types/database';
 import JSZip from 'jszip';
 import { Download, FileText, PackageCheck, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -54,8 +54,10 @@ export function SetScannerFlow() {
   const [addTarget, setAddTarget] = useState<AddTarget | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [physicians, setPhysicians] = useState<Physician[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [operateurId, setOperateurId] = useState<string | null>(null);
   const [operationDate, setOperationDate] = useState('');
+  const [supplierId, setSupplierId] = useState<string | null>(null);
   const [documents, setDocuments] = useState<SetDocument[]>([]);
   const [documentWarnings, setDocumentWarnings] = useState<string[] | null>(null);
   const [zipping, setZipping] = useState(false);
@@ -63,6 +65,7 @@ export function SetScannerFlow() {
 
   useEffect(() => {
     dataProvider.getPhysicians().then(setPhysicians);
+    dataProvider.getSuppliers().then((all) => setSuppliers(all.filter((s) => s.active)));
   }, []);
 
   const physiciansByDepartment = useMemo(() => {
@@ -219,6 +222,7 @@ export function SetScannerFlow() {
         onSetItemDone={handleSetItemDone}
         presetOperateurId={operateurId}
         presetOperationDate={operationDate || null}
+        presetSupplierId={supplierId}
       />
     );
   }
@@ -283,6 +287,7 @@ export function SetScannerFlow() {
                 setCurrentIndex(0);
                 setOperateurId(null);
                 setOperationDate('');
+                setSupplierId(null);
                 setDocuments([]);
                 setDocumentWarnings(null);
                 setStep('overview');
@@ -306,6 +311,27 @@ export function SetScannerFlow() {
           Barcode optional) - danach wird jedes Sieb einzeln anhand all seiner Fotos erkannt, zugeordnet und
           kontrolliert.
         </p>
+
+        <Card className="mb-4 p-4">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-500">Lieferant</span>
+            <select
+              value={supplierId ?? ''}
+              onChange={(e) => setSupplierId(e.target.value || null)}
+              className="w-full rounded-xl border border-ink-200 px-3.5 py-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            >
+              <option value="">– Nicht ausgewählt –</option>
+              {suppliers.map((supplier) => (
+                <option key={supplier.id} value={supplier.id}>
+                  {supplier.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="mt-1.5 text-xs text-ink-500">
+            Falls bekannt: schränkt die Sieb-Auswahl bei nicht erkannten Codes auf diesen Lieferanten ein.
+          </p>
+        </Card>
 
         <Card className="mb-4 space-y-4 p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Angaben zur Operation</p>

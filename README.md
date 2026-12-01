@@ -154,7 +154,12 @@ ein echtes Supabase-Projekt angepasst werden muss.
   Fotobibliothek – Übersicht Pflicht, Detail-/Barcode-Nahaufnahmen optional).
   Anschliessend wird jedes Sieb einzeln anhand all seiner Fotos erkannt,
   zugeordnet und kontrolliert – jedes Sieb ergibt einen eigenen, unabhängigen
-  Scan-Eintrag (kein Sammel-Scan mehrerer Siebe in einem Eintrag).
+  Scan-Eintrag (kein Sammel-Scan mehrerer Siebe in einem Eintrag). Optional
+  kann auf dieser ersten Seite bereits der **Lieferant** der Lieferung
+  gewählt werden – findet die Erkennung bei einem Sieb keinen Treffer, zeigt
+  die manuelle Auswahl dann nur dessen Siebe statt aller, mit einem Link
+  „Alle Lieferanten anzeigen" als Fallback (`presetSupplierId` in
+  `ScannerFlow.tsx`).
 - **Lieferantenverwaltung** (`/lieferanten`) – vollständiges CRUD: anlegen,
   bearbeiten, aktivieren/deaktivieren, löschen (blockiert, solange noch
   Siebe zugeordnet sind – stattdessen deaktivieren). Detailseite zeigt alle
